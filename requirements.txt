@@ -1,1 +1,10 @@
--r backend/requirements.txt
+
+pandas
+numpy
+requests
+matplotlib
+pydantic
+scikit-learn
+joblib
+fastapi
+uvicorn
