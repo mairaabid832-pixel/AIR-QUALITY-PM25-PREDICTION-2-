@@ -1,125 +1,430 @@
-import glob
-import os
+
+import math
+from pathlib import Path
 
 import joblib
+import numpy as np
 import pandas as pd
+import requests
 import streamlit as st
+import plotly.express as px
+import plotly.graph_objects as go
 
-st.set_page_config(page_title="PM2.5 Predictor", page_icon="🌫️", layout="wide")
+from backend.main import (
+    prepare_city_features,
+    CITY_COORDS,
+    OPEN_METEO_URL,
+)
 
-MODEL_PATTERNS = ("*.pkl", "*.joblib", "*.sav")
+# ---------------- PAGE CONFIG ----------------
+
+st.set_page_config(
+    page_title="Pakistan Air Quality Dashboard",
+    page_icon="🌫️",
+    layout="wide",
+)
+
+ROOT = Path(__file__).resolve().parent
+MODEL_PATH = ROOT / "models" / "best_model.joblib"
+INFO_PATH = ROOT / "reports/model_evaluation/model_info.json"
+TEST_PATH = ROOT / "reports/model_evaluation/test_predictions.csv"
+
+CITIES = list(CITY_COORDS.keys())
+
+POLLUTANTS = {
+    "PM2.5": "pm2_5",
+    "PM10": "pm10",
+    "Carbon Monoxide": "carbon_monoxide",
+    "Nitrogen Dioxide": "nitrogen_dioxide",
+    "Sulphur Dioxide": "sulphur_dioxide",
+    "Ozone": "ozone",
+}
 
 
-# ---------- Helpers ----------
-def find_model_files():
-    files = []
-    for pattern in MODEL_PATTERNS:
-        files += glob.glob(os.path.join("models", pattern))
-    return sorted(files)
-
+# ---------------- LOAD MODEL AND REPORTS ----------------
 
 @st.cache_resource
-def load_model(path):
-    obj = joblib.load(path)
-    saved_features = None
-    # Some people save {"model": ..., "features": [...]}
-    if isinstance(obj, dict):
-        saved_features = obj.get("features") or obj.get("feature_names") or obj.get("columns")
-        obj = obj.get("model") or obj.get("pipeline") or obj.get("estimator")
-    return obj, saved_features
+def load_model():
+    return joblib.load(MODEL_PATH)
 
 
 @st.cache_data
-def load_data():
-    files = sorted(glob.glob(os.path.join("data", "processed", "*.csv")))
-    if not files:
-        return None
-    return pd.read_csv(files[0])
+def load_info():
+    return pd.read_json(INFO_PATH, typ="series").to_dict()
 
 
-def is_target(col):
-    name = "".join(ch for ch in str(col).lower() if ch.isalnum())
-    return name in {"pm25", "pm25target", "target"}
+@st.cache_data
+def load_test_data():
+    df = pd.read_csv(TEST_PATH)
+    df["timestamp"] = pd.to_datetime(df["timestamp"])
+    return df
 
 
-def get_features(model, saved_features, df):
-    if saved_features:
-        return list(saved_features), "saved with the model"
-    if hasattr(model, "feature_names_in_"):
-        return list(model.feature_names_in_), "read from the model"
-    if df is not None:
-        cols = [c for c in df.select_dtypes("number").columns if not is_target(c)]
-        return cols, "guessed from the processed CSV"
-    return [], None
+model = load_model()
+info = load_info()
+test_data = load_test_data()
 
 
-def pm25_category(value):
-    if value <= 9.0:
-        return "Good", "🟢"
+# ---------------- HELPERS ----------------
+
+def category(value):
+    if value <= 9:
+        return "Good"
     if value <= 35.4:
-        return "Moderate", "🟡"
+        return "Moderate"
     if value <= 55.4:
-        return "Unhealthy for sensitive groups", "🟠"
+        return "Unhealthy for Sensitive Groups"
     if value <= 125.4:
-        return "Unhealthy", "🔴"
+        return "Unhealthy"
     if value <= 225.4:
-        return "Very unhealthy", "🟣"
-    return "Hazardous", "🟤"
+        return "Very Unhealthy"
+    return "Hazardous"
 
 
-# ---------- App ----------
-st.title("🌫️ Air Quality PM2.5 Prediction")
-st.caption("Enter the air and weather readings below to predict PM2.5.")
+def predict_city(city):
+    values, timestamp = prepare_city_features(city)
 
-model_files = find_model_files()
-if not model_files:
-    st.error(
-        "No model file found in the `models/` folder. "
-        "Make sure a .pkl, .joblib or .sav file is committed to GitHub."
+    row = pd.DataFrame([{
+        key: np.nan if value is None else value
+        for key, value in values.items()
+    }])
+
+    prediction = max(0.0, float(model.predict(row)[0]))
+
+    return values, timestamp, prediction
+
+
+@st.cache_data(ttl=900)
+def get_history(city):
+    lat, lon = CITY_COORDS[city]
+
+    params = {
+        "latitude": lat,
+        "longitude": lon,
+        "hourly": "pm2_5",
+        "past_days": 1,
+        "forecast_days": 1,
+        "timezone": "Asia/Karachi",
+    }
+
+    response = requests.get(
+        OPEN_METEO_URL,
+        params=params,
+        timeout=30,
     )
-    st.stop()
+    response.raise_for_status()
 
-if len(model_files) > 1:
-    model_path = st.sidebar.selectbox("Model", model_files)
-else:
-    model_path = model_files[0]
-st.sidebar.write(f"**Model file:** `{os.path.basename(model_path)}`")
+    df = pd.DataFrame(response.json()["hourly"])
+    df["time"] = pd.to_datetime(df["time"])
+    df = df.dropna(subset=["pm2_5"])
 
-model, saved_features = load_model(model_path)
-df = load_data()
-features, source = get_features(model, saved_features, df)
+    return df.tail(24)
 
-if not features:
-    st.error("Could not work out the model's input features. Please add them manually in app.py.")
-    st.stop()
 
-if source == "guessed from the processed CSV":
-    st.warning(
-        "Feature names were guessed from the CSV. If predictions fail, "
-        "set `features = [...]` in app.py to the exact training columns."
+@st.cache_data(ttl=900)
+def get_city_predictions():
+    results = []
+
+    for city_name in CITIES:
+        values, timestamp, prediction = predict_city(city_name)
+
+        results.append({
+            "City": city_name,
+            "Predicted PM2.5": prediction,
+        })
+
+    return pd.DataFrame(results)
+
+
+def get_aqi_gauge(value):
+    fig = go.Figure(go.Indicator(
+        mode="gauge+number",
+        value=value,
+        title={"text": "PM2.5 Concentration (µg/m³)"},
+        gauge={
+            "axis": {"range": [0, 250]},
+            "steps": [
+                {"range": [0, 9], "color": "#9BE7A5"},
+                {"range": [9, 35.4], "color": "#F9E79F"},
+                {"range": [35.4, 55.4], "color": "#F5B041"},
+                {"range": [55.4, 125.4], "color": "#EC7063"},
+                {"range": [125.4, 225.4], "color": "#AF7AC5"},
+                {"range": [225.4, 250], "color": "#7B241C"},
+            ],
+        },
+    ))
+    fig.update_layout(height=280, margin=dict(t=50, b=10))
+    return fig
+
+
+# ---------------- SIDEBAR ----------------
+
+st.sidebar.title("🌫️ Air Quality Monitor")
+
+page = st.sidebar.radio(
+    "Navigation",
+    ["Home", "Graphs"],
+)
+
+city = st.sidebar.selectbox(
+    "Select City",
+    CITIES,
+)
+
+st.sidebar.caption("Pakistan Air Quality PM2.5 Prediction")
+st.sidebar.caption("Data source: Open-Meteo")
+
+
+# ---------------- HOME PAGE ----------------
+
+if page == "Home":
+
+    st.title("🌫️ Pakistan Air Quality Dashboard")
+    st.write("Live air-quality monitoring and next-hour PM2.5 prediction.")
+
+    with st.spinner("Fetching live air-quality data and generating prediction..."):
+        try:
+            values, timestamp, prediction = predict_city(city)
+
+        except Exception as error:
+            st.error(f"Prediction failed: {error}")
+            st.stop()
+
+    current_pm25 = values["pm2_5"]
+    current_pm10 = values["pm10"]
+
+    st.caption(
+        f"City: {city} | Latest completed reading: {timestamp}"
     )
 
-st.subheader("Input values")
-cols = st.columns(3)
-values = {}
-for i, feat in enumerate(features):
-    default = 0.0
-    if df is not None and feat in df.columns and pd.api.types.is_numeric_dtype(df[feat]):
-        default = float(df[feat].median())
-    with cols[i % 3]:
-        values[feat] = st.number_input(str(feat), value=default, format="%.4f")
+    # Main metrics
 
-if st.button("Predict PM2.5", type="primary"):
+    c1, c2, c3 = st.columns(3)
+
+    c1.metric(
+        "Current PM2.5",
+        f"{current_pm25:.2f}" if pd.notna(current_pm25) else "N/A",
+        "µg/m³",
+    )
+
+    c2.metric(
+        "Predicted Next-Hour PM2.5",
+        f"{prediction:.2f}",
+        category(prediction),
+    )
+
+    change = (
+        prediction - current_pm25
+        if pd.notna(current_pm25)
+        else None
+    )
+
+    c3.metric(
+        "Prediction Change",
+        f"{change:+.2f}" if change is not None else "N/A",
+        "µg/m³",
+    )
+
+    st.divider()
+
+    left, right = st.columns(2)
+
+    with left:
+        st.subheader("Air Quality Category")
+        st.plotly_chart(
+            get_aqi_gauge(prediction),
+            use_container_width=True,
+        )
+        st.info(f"Predicted category: **{category(prediction)}**")
+
+    with right:
+        st.subheader("Current vs Predicted PM2.5")
+
+        comparison = pd.DataFrame({
+            "Reading": ["Current", "Next-Hour Prediction"],
+            "PM2.5": [
+                current_pm25,
+                prediction,
+            ],
+        })
+
+        fig = px.bar(
+            comparison,
+            x="Reading",
+            y="PM2.5",
+            color="Reading",
+            text_auto=".2f",
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+    st.divider()
+
+    st.subheader("Current Pollutant Levels")
+
+    pollutant_cols = st.columns(3)
+
+    for index, (name, key) in enumerate(POLLUTANTS.items()):
+        value = values.get(key)
+
+        with pollutant_cols[index % 3]:
+            st.metric(
+                name,
+                f"{value:.2f} µg/m³" if pd.notna(value) else "N/A",
+            )
+
+    st.divider()
+
+    st.subheader("Model Performance")
+
+    metrics = info["test_metrics"]
+
+    m1, m2, m3, m4 = st.columns(4)
+
+    m1.metric("Model", info["model"].title())
+    m2.metric("R² Score", f"{metrics['R2']:.4f}")
+    m3.metric("MAE", f"{metrics['MAE']:.4f}")
+    m4.metric("RMSE", f"{metrics['RMSE']:.4f}")
+
+    st.caption(
+        "Model estimate, not an official AQI or health warning."
+    )
+
+
+# ---------------- GRAPHS PAGE ----------------
+
+elif page == "Graphs":
+
+    st.title("📊 Air Quality Data Visualizations")
+    st.write("Historical trends, city comparisons and model evaluation.")
+
+    # GRAPH 1: 24-hour history
+
+    st.subheader("1. PM2.5 - Last 24 Hours")
+
     try:
-        X = pd.DataFrame([values], columns=features)
-        pred = float(model.predict(X)[0])
-        label, icon = pm25_category(pred)
-        c1, c2 = st.columns(2)
-        c1.metric("Predicted PM2.5", f"{pred:.1f} µg/m³")
-        c2.metric("Air quality level", f"{icon} {label}")
-    except Exception as e:
-        st.error(f"Prediction failed: {e}")
+        history = get_history(city)
 
-if df is not None:
-    with st.expander("Preview processed data"):
-        st.dataframe(df.head(50), use_container_width=True)
+        fig1 = px.line(
+            history,
+            x="time",
+            y="pm2_5",
+            markers=True,
+            title=f"Hourly PM2.5 - {city}",
+            labels={
+                "time": "Time",
+                "pm2_5": "PM2.5 (µg/m³)",
+            },
+        )
+
+        st.plotly_chart(fig1, use_container_width=True)
+
+    except Exception as error:
+        st.error(f"Historical data unavailable: {error}")
+
+    st.divider()
+
+    # GRAPH 2: City comparison
+
+    st.subheader("2. Next-Hour PM2.5 Prediction - All Cities")
+
+    if st.button("Refresh City Predictions"):
+        st.cache_data.clear()
+
+    try:
+        city_df = get_city_predictions()
+
+        fig2 = px.bar(
+            city_df,
+            x="City",
+            y="Predicted PM2.5",
+            color="City",
+            text_auto=".2f",
+            title="Predicted PM2.5 Across Five Pakistani Cities",
+        )
+
+        st.plotly_chart(fig2, use_container_width=True)
+
+    except Exception as error:
+        st.error(f"City comparison unavailable: {error}")
+
+    st.divider()
+
+    # GRAPH 3: Actual vs Predicted
+
+    st.subheader("3. Actual vs Predicted PM2.5")
+
+    selected_city = st.selectbox(
+        "Select city for model evaluation",
+        CITIES,
+        key="evaluation_city",
+    )
+
+    city_test = test_data[
+        test_data["city"] == selected_city
+    ].sort_values("timestamp").tail(72)
+
+    if not city_test.empty:
+
+        fig3 = go.Figure()
+
+        fig3.add_trace(go.Scatter(
+            x=city_test["timestamp"],
+            y=city_test["actual"],
+            mode="lines",
+            name="Actual",
+        ))
+
+        fig3.add_trace(go.Scatter(
+            x=city_test["timestamp"],
+            y=city_test["predicted"],
+            mode="lines",
+            name="Predicted",
+        ))
+
+        fig3.update_layout(
+            title=f"Actual vs Predicted - {selected_city}",
+            xaxis_title="Time",
+            yaxis_title="PM2.5 (µg/m³)",
+            hovermode="x unified",
+        )
+
+        st.plotly_chart(fig3, use_container_width=True)
+
+    else:
+        st.warning("No evaluation records available for this city.")
+
+    st.divider()
+
+    # GRAPH 4: Pollutants
+
+    st.subheader("4. Current Pollutant Levels")
+
+    try:
+        pollutant_values, timestamp, prediction = predict_city(city)
+
+        pollutant_df = pd.DataFrame([
+            {
+                "Pollutant": name,
+                "Concentration": pollutant_values.get(key),
+            }
+            for name, key in POLLUTANTS.items()
+        ]).dropna()
+
+        fig4 = px.bar(
+            pollutant_df,
+            x="Pollutant",
+            y="Concentration",
+            color="Pollutant",
+            log_y=True,
+            title=f"Pollutant Concentrations - {city}",
+        )
+
+        st.plotly_chart(fig4, use_container_width=True)
+
+    except Exception as error:
+        st.error(f"Pollutant graph unavailable: {error}")
+
+    st.caption(
+        "Model estimates are not official AQI readings or health warnings."
+    )
