@@ -23,6 +23,15 @@ st.set_page_config(
     page_icon="🌫️",
     layout="wide",
 )
+st.set_page_config(
+    page_title="Pakistan Air Quality Dashboard",
+    page_icon="🌫️",
+    layout="wide",
+)
+
+# PASTE THE COMPLETE CUSTOM CSS HERE
+
+ROOT = Path(__file__).resolve().parent
 
 ROOT = Path(__file__).resolve().parent
 MODEL_PATH = ROOT / "models" / "best_model.joblib"
