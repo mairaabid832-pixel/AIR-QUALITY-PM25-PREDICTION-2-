@@ -16,24 +16,143 @@ from backend.main import (
     OPEN_METEO_URL,
 )
 
-# ---------------- PAGE CONFIG ----------------
+# =====================================================
+# PAGE CONFIGURATION
+# =====================================================
 
 st.set_page_config(
     page_title="Pakistan Air Quality Dashboard",
     page_icon="🌫️",
     layout="wide",
 )
-st.set_page_config(
-    page_title="Pakistan Air Quality Dashboard",
-    page_icon="🌫️",
-    layout="wide",
-)
 
-# PASTE THE COMPLETE CUSTOM CSS HERE
+# =====================================================
+# CUSTOM CSS
+# =====================================================
+
+st.markdown("""
+<style>
+
+/* Main background */
+.stApp {
+    background: linear-gradient(135deg, #071525, #0B1F33, #102B3C);
+    color: #EAF4F8;
+}
+
+.block-container {
+    max-width: 1400px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+/* Headings */
+h1, h2, h3 {
+    color: #EAFBFF !important;
+    font-weight: 700 !important;
+}
+
+h1 {
+    letter-spacing: -1px;
+}
+
+/* General text */
+p, label, .stCaption {
+    color: #B8CCD8 !important;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #081827, #102B40);
+    border-right: 1px solid #1D455B;
+}
+
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label {
+    color: #EAFBFF !important;
+}
+
+/* Metric cards */
+[data-testid="stMetric"] {
+    background: linear-gradient(145deg, #123149, #10283B);
+    border: 1px solid #24536A;
+    padding: 20px;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+}
+
+[data-testid="stMetricLabel"] {
+    color: #9BC6D6 !important;
+}
+
+[data-testid="stMetricValue"] {
+    color: #48D9CE !important;
+    font-weight: 700;
+}
+
+/* Buttons */
+.stButton > button {
+    background: linear-gradient(90deg, #08A6B5, #16C6B5);
+    color: #061923 !important;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-weight: 700;
+    transition: 0.25s;
+}
+
+.stButton > button:hover {
+    background: #5CE1D1;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 18px rgba(22,198,181,0.25);
+}
+
+/* Dropdowns */
+[data-baseweb="select"] > div {
+    background-color: #15364B;
+    border-color: #286078;
+    border-radius: 10px;
+}
+
+/* Charts */
+[data-testid="stPlotlyChart"] {
+    background: #10283B;
+    border: 1px solid #21475C;
+    border-radius: 16px;
+    padding: 12px;
+}
+
+/* Dividers */
+hr {
+    border-color: #245066 !important;
+}
+
+/* Alerts */
+[data-testid="stAlert"] {
+    border-radius: 12px;
+}
+
+/* Dataframes */
+[data-testid="stDataFrame"] {
+    border: 1px solid #245066;
+    border-radius: 12px;
+}
+
+/* Hide Streamlit branding */
+#MainMenu, footer {
+    visibility: hidden;
+}
+
+</style>
+""", unsafe_allow_html=True)
+
+
+# =====================================================
+# FILE PATHS
+# =====================================================
 
 ROOT = Path(__file__).resolve().parent
 
-ROOT = Path(__file__).resolve().parent
 MODEL_PATH = ROOT / "models" / "best_model.joblib"
 INFO_PATH = ROOT / "reports/model_evaluation/model_info.json"
 TEST_PATH = ROOT / "reports/model_evaluation/test_predictions.csv"
@@ -50,7 +169,9 @@ POLLUTANTS = {
 }
 
 
-# ---------------- LOAD MODEL AND REPORTS ----------------
+# =====================================================
+# LOAD MODEL AND REPORTS
+# =====================================================
 
 @st.cache_resource
 def load_model():
@@ -74,23 +195,32 @@ info = load_info()
 test_data = load_test_data()
 
 
-# ---------------- HELPERS ----------------
+# =====================================================
+# HELPER FUNCTIONS
+# =====================================================
 
 def category(value):
+
     if value <= 9:
         return "Good"
+
     if value <= 35.4:
         return "Moderate"
+
     if value <= 55.4:
         return "Unhealthy for Sensitive Groups"
+
     if value <= 125.4:
         return "Unhealthy"
+
     if value <= 225.4:
         return "Very Unhealthy"
+
     return "Hazardous"
 
 
 def predict_city(city):
+
     values, timestamp = prepare_city_features(city)
 
     row = pd.DataFrame([{
@@ -98,13 +228,21 @@ def predict_city(city):
         for key, value in values.items()
     }])
 
-    prediction = max(0.0, float(model.predict(row)[0]))
+    prediction = max(
+        0.0,
+        float(model.predict(row)[0])
+    )
 
     return values, timestamp, prediction
 
 
+# =====================================================
+# HISTORICAL DATA
+# =====================================================
+
 @st.cache_data(ttl=900)
 def get_history(city):
+
     lat, lon = CITY_COORDS[city]
 
     params = {
@@ -121,21 +259,34 @@ def get_history(city):
         params=params,
         timeout=30,
     )
+
     response.raise_for_status()
 
-    df = pd.DataFrame(response.json()["hourly"])
+    df = pd.DataFrame(
+        response.json()["hourly"]
+    )
+
     df["time"] = pd.to_datetime(df["time"])
+
     df = df.dropna(subset=["pm2_5"])
 
     return df.tail(24)
 
 
+# =====================================================
+# PREDICTIONS FOR ALL CITIES
+# =====================================================
+
 @st.cache_data(ttl=900)
 def get_city_predictions():
+
     results = []
 
     for city_name in CITIES:
-        values, timestamp, prediction = predict_city(city_name)
+
+        values, timestamp, prediction = predict_city(
+            city_name
+        )
 
         results.append({
             "City": city_name,
@@ -145,28 +296,48 @@ def get_city_predictions():
     return pd.DataFrame(results)
 
 
+# =====================================================
+# AIR QUALITY GAUGE
+# =====================================================
+
 def get_aqi_gauge(value):
-    fig = go.Figure(go.Indicator(
-        mode="gauge+number",
-        value=value,
-        title={"text": "PM2.5 Concentration (µg/m³)"},
-        gauge={
-            "axis": {"range": [0, 250]},
-            "steps": [
-                {"range": [0, 9], "color": "#9BE7A5"},
-                {"range": [9, 35.4], "color": "#F9E79F"},
-                {"range": [35.4, 55.4], "color": "#F5B041"},
-                {"range": [55.4, 125.4], "color": "#EC7063"},
-                {"range": [125.4, 225.4], "color": "#AF7AC5"},
-                {"range": [225.4, 250], "color": "#7B241C"},
-            ],
-        },
-    ))
-    fig.update_layout(height=280, margin=dict(t=50, b=10))
+
+    fig = go.Figure(
+        go.Indicator(
+            mode="gauge+number",
+            value=value,
+            title={
+                "text": "PM2.5 Concentration (µg/m³)"
+            },
+            gauge={
+                "axis": {
+                    "range": [0, 250]
+                },
+                "steps": [
+                    {"range": [0, 9], "color": "#9BE7A5"},
+                    {"range": [9, 35.4], "color": "#F9E79F"},
+                    {"range": [35.4, 55.4], "color": "#F5B041"},
+                    {"range": [55.4, 125.4], "color": "#EC7063"},
+                    {"range": [125.4, 225.4], "color": "#AF7AC5"},
+                    {"range": [225.4, 250], "color": "#7B241C"},
+                ],
+            },
+        )
+    )
+
+    fig.update_layout(
+        height=280,
+        margin=dict(t=50, b=10),
+        paper_bgcolor="#10283B",
+        font_color="#EAFBFF",
+    )
+
     return fig
 
 
-# ---------------- SIDEBAR ----------------
+# =====================================================
+# SIDEBAR
+# =====================================================
 
 st.sidebar.title("🌫️ Air Quality Monitor")
 
@@ -180,22 +351,40 @@ city = st.sidebar.selectbox(
     CITIES,
 )
 
-st.sidebar.caption("Pakistan Air Quality PM2.5 Prediction")
-st.sidebar.caption("Data source: Open-Meteo")
+st.sidebar.divider()
+
+st.sidebar.caption(
+    "Pakistan Air Quality PM2.5 Prediction"
+)
+
+st.sidebar.caption(
+    "Data source: Open-Meteo"
+)
 
 
-# ---------------- HOME PAGE ----------------
+# =====================================================
+# HOME PAGE
+# =====================================================
 
 if page == "Home":
 
     st.title("🌫️ Pakistan Air Quality Dashboard")
-    st.write("Live air-quality monitoring and next-hour PM2.5 prediction.")
 
-    with st.spinner("Fetching live air-quality data and generating prediction..."):
+    st.write(
+        "Live air-quality monitoring and "
+        "next-hour PM2.5 prediction."
+    )
+
+    with st.spinner(
+        "Fetching live air-quality data and generating prediction..."
+    ):
+
         try:
+
             values, timestamp, prediction = predict_city(city)
 
         except Exception as error:
+
             st.error(f"Prediction failed: {error}")
             st.stop()
 
@@ -212,7 +401,9 @@ if page == "Home":
 
     c1.metric(
         "Current PM2.5",
-        f"{current_pm25:.2f}" if pd.notna(current_pm25) else "N/A",
+        f"{current_pm25:.2f}"
+        if pd.notna(current_pm25)
+        else "N/A",
         "µg/m³",
     )
 
@@ -230,7 +421,9 @@ if page == "Home":
 
     c3.metric(
         "Prediction Change",
-        f"{change:+.2f}" if change is not None else "N/A",
+        f"{change:+.2f}"
+        if change is not None
+        else "N/A",
         "µg/m³",
     )
 
@@ -239,18 +432,27 @@ if page == "Home":
     left, right = st.columns(2)
 
     with left:
+
         st.subheader("Air Quality Category")
+
         st.plotly_chart(
             get_aqi_gauge(prediction),
             use_container_width=True,
         )
-        st.info(f"Predicted category: **{category(prediction)}**")
+
+        st.info(
+            f"Predicted category: **{category(prediction)}**"
+        )
 
     with right:
+
         st.subheader("Current vs Predicted PM2.5")
 
         comparison = pd.DataFrame({
-            "Reading": ["Current", "Next-Hour Prediction"],
+            "Reading": [
+                "Current",
+                "Next-Hour Prediction",
+            ],
             "PM2.5": [
                 current_pm25,
                 prediction,
@@ -263,9 +465,22 @@ if page == "Home":
             y="PM2.5",
             color="Reading",
             text_auto=".2f",
+            color_discrete_sequence=[
+                "#16C6B5",
+                "#438BCE",
+            ],
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        fig.update_layout(
+            paper_bgcolor="#10283B",
+            plot_bgcolor="#10283B",
+            font_color="#EAFBFF",
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+        )
 
     st.divider()
 
@@ -273,13 +488,19 @@ if page == "Home":
 
     pollutant_cols = st.columns(3)
 
-    for index, (name, key) in enumerate(POLLUTANTS.items()):
+    for index, (name, key) in enumerate(
+        POLLUTANTS.items()
+    ):
+
         value = values.get(key)
 
         with pollutant_cols[index % 3]:
+
             st.metric(
                 name,
-                f"{value:.2f} µg/m³" if pd.notna(value) else "N/A",
+                f"{value:.2f} µg/m³"
+                if pd.notna(value)
+                else "N/A",
             )
 
     st.divider()
@@ -290,28 +511,49 @@ if page == "Home":
 
     m1, m2, m3, m4 = st.columns(4)
 
-    m1.metric("Model", info["model"].title())
-    m2.metric("R² Score", f"{metrics['R2']:.4f}")
-    m3.metric("MAE", f"{metrics['MAE']:.4f}")
-    m4.metric("RMSE", f"{metrics['RMSE']:.4f}")
+    m1.metric(
+        "Model",
+        info["model"].title()
+    )
+
+    m2.metric(
+        "R² Score",
+        f"{metrics['R2']:.4f}"
+    )
+
+    m3.metric(
+        "MAE",
+        f"{metrics['MAE']:.4f}"
+    )
+
+    m4.metric(
+        "RMSE",
+        f"{metrics['RMSE']:.4f}"
+    )
 
     st.caption(
         "Model estimate, not an official AQI or health warning."
     )
 
 
-# ---------------- GRAPHS PAGE ----------------
+# =====================================================
+# GRAPHS PAGE
+# =====================================================
 
 elif page == "Graphs":
 
     st.title("📊 Air Quality Data Visualizations")
-    st.write("Historical trends, city comparisons and model evaluation.")
+
+    st.write(
+        "Historical trends, city comparisons and model evaluation."
+    )
 
     # GRAPH 1: 24-hour history
 
     st.subheader("1. PM2.5 - Last 24 Hours")
 
     try:
+
         history = get_history(city)
 
         fig1 = px.line(
@@ -324,23 +566,40 @@ elif page == "Graphs":
                 "time": "Time",
                 "pm2_5": "PM2.5 (µg/m³)",
             },
+            color_discrete_sequence=["#16C6B5"],
         )
 
-        st.plotly_chart(fig1, use_container_width=True)
+        fig1.update_layout(
+            paper_bgcolor="#10283B",
+            plot_bgcolor="#10283B",
+            font_color="#EAFBFF",
+        )
+
+        st.plotly_chart(
+            fig1,
+            use_container_width=True,
+        )
 
     except Exception as error:
-        st.error(f"Historical data unavailable: {error}")
+
+        st.error(
+            f"Historical data unavailable: {error}"
+        )
 
     st.divider()
 
     # GRAPH 2: City comparison
 
-    st.subheader("2. Next-Hour PM2.5 Prediction - All Cities")
+    st.subheader(
+        "2. Next-Hour PM2.5 Prediction - All Cities"
+    )
 
     if st.button("Refresh City Predictions"):
+
         st.cache_data.clear()
 
     try:
+
         city_df = get_city_predictions()
 
         fig2 = px.bar(
@@ -352,10 +611,22 @@ elif page == "Graphs":
             title="Predicted PM2.5 Across Five Pakistani Cities",
         )
 
-        st.plotly_chart(fig2, use_container_width=True)
+        fig2.update_layout(
+            paper_bgcolor="#10283B",
+            plot_bgcolor="#10283B",
+            font_color="#EAFBFF",
+        )
+
+        st.plotly_chart(
+            fig2,
+            use_container_width=True,
+        )
 
     except Exception as error:
-        st.error(f"City comparison unavailable: {error}")
+
+        st.error(
+            f"City comparison unavailable: {error}"
+        )
 
     st.divider()
 
@@ -377,31 +648,46 @@ elif page == "Graphs":
 
         fig3 = go.Figure()
 
-        fig3.add_trace(go.Scatter(
-            x=city_test["timestamp"],
-            y=city_test["actual"],
-            mode="lines",
-            name="Actual",
-        ))
+        fig3.add_trace(
+            go.Scatter(
+                x=city_test["timestamp"],
+                y=city_test["actual"],
+                mode="lines",
+                name="Actual",
+                line=dict(color="#16C6B5", width=3),
+            )
+        )
 
-        fig3.add_trace(go.Scatter(
-            x=city_test["timestamp"],
-            y=city_test["predicted"],
-            mode="lines",
-            name="Predicted",
-        ))
+        fig3.add_trace(
+            go.Scatter(
+                x=city_test["timestamp"],
+                y=city_test["predicted"],
+                mode="lines",
+                name="Predicted",
+                line=dict(color="#438BCE", width=3),
+            )
+        )
 
         fig3.update_layout(
             title=f"Actual vs Predicted - {selected_city}",
             xaxis_title="Time",
             yaxis_title="PM2.5 (µg/m³)",
             hovermode="x unified",
+            paper_bgcolor="#10283B",
+            plot_bgcolor="#10283B",
+            font_color="#EAFBFF",
         )
 
-        st.plotly_chart(fig3, use_container_width=True)
+        st.plotly_chart(
+            fig3,
+            use_container_width=True,
+        )
 
     else:
-        st.warning("No evaluation records available for this city.")
+
+        st.warning(
+            "No evaluation records available for this city."
+        )
 
     st.divider()
 
@@ -410,7 +696,10 @@ elif page == "Graphs":
     st.subheader("4. Current Pollutant Levels")
 
     try:
-        pollutant_values, timestamp, prediction = predict_city(city)
+
+        pollutant_values, timestamp, prediction = predict_city(
+            city
+        )
 
         pollutant_df = pd.DataFrame([
             {
@@ -429,10 +718,22 @@ elif page == "Graphs":
             title=f"Pollutant Concentrations - {city}",
         )
 
-        st.plotly_chart(fig4, use_container_width=True)
+        fig4.update_layout(
+            paper_bgcolor="#10283B",
+            plot_bgcolor="#10283B",
+            font_color="#EAFBFF",
+        )
+
+        st.plotly_chart(
+            fig4,
+            use_container_width=True,
+        )
 
     except Exception as error:
-        st.error(f"Pollutant graph unavailable: {error}")
+
+        st.error(
+            f"Pollutant graph unavailable: {error}"
+        )
 
     st.caption(
         "Model estimates are not official AQI readings or health warnings."
