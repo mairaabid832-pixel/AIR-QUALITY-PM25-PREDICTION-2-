@@ -112,7 +112,30 @@ p,label,[data-testid="stCaption"] {color:#858294;}
 }
 [data-testid="stMetricLabel"] {color:#8A8695!important;font-weight:700;font-size:.84rem;}
 [data-testid="stMetricValue"] {color:#5A5668!important;font-family:'Manrope',sans-serif;font-weight:800;}
-[data-testid="stMetricDelta"] {font-weight:700;}
+/* Metric helper labels: remove Streamlit's default green/red treatment */
+[data-testid="stMetricDelta"] {
+  display:inline-flex !important;
+  align-items:center !important;
+  gap:5px !important;
+  width:fit-content !important;
+  padding:4px 10px !important;
+  margin-top:5px !important;
+  border-radius:999px !important;
+  background:#EAE6F1 !important;
+  color:#625D70 !important;
+  font-weight:700 !important;
+  line-height:1.35 !important;
+}
+[data-testid="stMetricDelta"] span,
+[data-testid="stMetricDelta"] div,
+[data-testid="stMetricDelta"] svg {
+  color:#625D70 !important;
+  fill:#625D70 !important;
+}
+[data-testid="stMetricDelta"] svg path {
+  fill:#625D70 !important;
+  stroke:#625D70 !important;
+}
 
 
 /* Clearly visible pastel KPI cards */
