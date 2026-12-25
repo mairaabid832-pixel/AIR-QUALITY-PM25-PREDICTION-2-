@@ -32,117 +32,129 @@ st.set_page_config(
 
 st.markdown("""
 <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap');
 
-/* Main background */
+:root {
+    --ink: #18324B;
+    --muted: #71849A;
+    --teal: #159D98;
+    --blue: #4D83D8;
+    --line: #E5EDF5;
+    --surface: #FFFFFF;
+}
+
 .stApp {
-    background: linear-gradient(135deg, #071525, #0B1F33, #102B3C);
-    color: #EAF4F8;
+    background: linear-gradient(135deg, #F5FAFF 0%, #F7FBFA 52%, #EEF7FA 100%);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
 }
 
 .block-container {
-    max-width: 1400px;
+    max-width: 1440px;
     padding-top: 2rem;
     padding-bottom: 3rem;
 }
 
-/* Headings */
 h1, h2, h3 {
-    color: #EAFBFF !important;
-    font-weight: 700 !important;
+    color: #18324B !important;
+    font-family: 'Manrope', sans-serif !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.6px;
 }
-
-h1 {
-    letter-spacing: -1px;
-}
-
-/* General text */
-p, label, .stCaption {
-    color: #B8CCD8 !important;
+h1 { letter-spacing: -1.2px; }
+p, label, [data-testid="stCaption"], .stMarkdown {
+    color: #61758B;
 }
 
 /* Sidebar */
 [data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #081827, #102B40);
-    border-right: 1px solid #1D455B;
+    background: linear-gradient(180deg, #FFFFFF 0%, #F0F7FB 100%);
+    border-right: 1px solid #E4EDF5;
 }
-
 [data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
 [data-testid="stSidebar"] p,
 [data-testid="stSidebar"] label {
-    color: #EAFBFF !important;
+    color: #18324B !important;
+}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+    color: #71849A !important;
 }
 
 /* Metric cards */
 [data-testid="stMetric"] {
-    background: linear-gradient(145deg, #123149, #10283B);
-    border: 1px solid #24536A;
-    padding: 20px;
-    border-radius: 16px;
-    box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+    background: rgba(255,255,255,0.94);
+    border: 1px solid #E3ECF4;
+    border-radius: 20px;
+    padding: 20px 22px;
+    box-shadow: 0 8px 28px rgba(31, 67, 104, 0.07);
+    min-height: 118px;
 }
-
 [data-testid="stMetricLabel"] {
-    color: #9BC6D6 !important;
+    color: #71849A !important;
+    font-weight: 600;
 }
-
 [data-testid="stMetricValue"] {
-    color: #48D9CE !important;
-    font-weight: 700;
+    color: #168F91 !important;
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+}
+[data-testid="stMetricDelta"] {
+    font-weight: 600;
 }
 
 /* Buttons */
 .stButton > button {
-    background: linear-gradient(90deg, #08A6B5, #16C6B5);
-    color: #061923 !important;
-    border: none;
-    border-radius: 10px;
-    padding: 10px 22px;
+    background: linear-gradient(110deg, #168F91, #4D9ED8);
+    color: white !important;
+    border: 0;
+    border-radius: 12px;
+    padding: 0.65rem 1.15rem;
     font-weight: 700;
-    transition: 0.25s;
+    box-shadow: 0 6px 16px rgba(31, 139, 157, 0.18);
+    transition: all 0.2s ease;
 }
-
 .stButton > button:hover {
-    background: #5CE1D1;
     transform: translateY(-2px);
-    box-shadow: 0 5px 18px rgba(22,198,181,0.25);
+    box-shadow: 0 10px 22px rgba(31, 139, 157, 0.25);
 }
 
-/* Dropdowns */
+/* Select boxes and radio controls */
 [data-baseweb="select"] > div {
-    background-color: #15364B;
-    border-color: #286078;
-    border-radius: 10px;
+    background: #FFFFFF;
+    border: 1px solid #DCE7F0;
+    border-radius: 12px;
+}
+[data-testid="stRadio"] label {
+    color: #38536D !important;
 }
 
-/* Charts */
+/* Chart surfaces */
 [data-testid="stPlotlyChart"] {
-    background: #10283B;
-    border: 1px solid #21475C;
-    border-radius: 16px;
+    background: #FFFFFF;
+    border: 1px solid #E5EDF5;
+    border-radius: 18px;
     padding: 12px;
+    box-shadow: 0 7px 24px rgba(31, 67, 104, 0.055);
 }
 
-/* Dividers */
-hr {
-    border-color: #245066 !important;
-}
-
-/* Alerts */
+/* Alerts, tables and dividers */
 [data-testid="stAlert"] {
-    border-radius: 12px;
+    border-radius: 14px;
+    border: 1px solid #DCEAF0;
 }
-
-/* Dataframes */
 [data-testid="stDataFrame"] {
-    border: 1px solid #245066;
-    border-radius: 12px;
+    border: 1px solid #E5EDF5;
+    border-radius: 14px;
 }
-
-/* Hide Streamlit branding */
-#MainMenu, footer {
-    visibility: hidden;
+hr {
+    border-color: #E3ECF4 !important;
+    margin: 1.4rem 0;
 }
-
+[data-testid="stHeader"] {
+    background: rgba(245,250,255,0.75);
+}
+#MainMenu, footer { visibility: hidden; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -328,8 +340,8 @@ def get_aqi_gauge(value):
     fig.update_layout(
         height=280,
         margin=dict(t=50, b=10),
-        paper_bgcolor="#10283B",
-        font_color="#EAFBFF",
+        paper_bgcolor="#FFFFFF",
+        font_color="#18324B",
     )
 
     return fig
@@ -472,9 +484,9 @@ if page == "Home":
         )
 
         fig.update_layout(
-            paper_bgcolor="#10283B",
-            plot_bgcolor="#10283B",
-            font_color="#EAFBFF",
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+            font_color="#18324B",
         )
 
         st.plotly_chart(
@@ -570,9 +582,9 @@ elif page == "Graphs":
         )
 
         fig1.update_layout(
-            paper_bgcolor="#10283B",
-            plot_bgcolor="#10283B",
-            font_color="#EAFBFF",
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+            font_color="#18324B",
         )
 
         st.plotly_chart(
@@ -612,9 +624,9 @@ elif page == "Graphs":
         )
 
         fig2.update_layout(
-            paper_bgcolor="#10283B",
-            plot_bgcolor="#10283B",
-            font_color="#EAFBFF",
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+            font_color="#18324B",
         )
 
         st.plotly_chart(
@@ -673,9 +685,9 @@ elif page == "Graphs":
             xaxis_title="Time",
             yaxis_title="PM2.5 (µg/m³)",
             hovermode="x unified",
-            paper_bgcolor="#10283B",
-            plot_bgcolor="#10283B",
-            font_color="#EAFBFF",
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+            font_color="#18324B",
         )
 
         st.plotly_chart(
@@ -719,9 +731,9 @@ elif page == "Graphs":
         )
 
         fig4.update_layout(
-            paper_bgcolor="#10283B",
-            plot_bgcolor="#10283B",
-            font_color="#EAFBFF",
+            paper_bgcolor="#FFFFFF",
+            plot_bgcolor="#FFFFFF",
+            font_color="#18324B",
         )
 
         st.plotly_chart(
