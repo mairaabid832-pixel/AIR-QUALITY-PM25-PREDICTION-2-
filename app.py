@@ -44,7 +44,7 @@ st.markdown("""
     radial-gradient(ellipse at 8% 5%, rgba(222,214,237,.62), transparent 34%),
     radial-gradient(ellipse at 92% 14%, rgba(245,225,232,.58), transparent 34%),
     radial-gradient(ellipse at 65% 92%, rgba(215,235,229,.52), transparent 34%),
-    linear-gradient(135deg,#F1EFF5 0%,#F8F6F8 48%,#F0F4F3 100%);
+    linear-gradient(135deg,#ECE8F2 0%,#F7F0F3 48%,#EAF3EF 100%);
   color:var(--ink); font-family:'DM Sans',sans-serif;
 }
 .block-container {max-width:1460px;padding-top:1.7rem;padding-bottom:3.5rem;}
@@ -101,7 +101,7 @@ p,label,[data-testid="stCaption"] {color:#858294;}
 /* White cards with quiet pastel elevation */
 [data-testid="stMetric"] {
   background:rgba(255,255,255,.94);
-  border:1px solid #E7E3EC;border-radius:17px;
+  border:1px solid #DCD5E5;border-radius:17px;
   padding:20px 22px;min-height:122px;
   box-shadow:0 7px 22px rgba(82,72,105,.065);
   transition:transform .18s ease,box-shadow .18s ease;
@@ -115,22 +115,42 @@ p,label,[data-testid="stCaption"] {color:#858294;}
 [data-testid="stMetricDelta"] {font-weight:700;}
 
 
-/* Pastel color coding for KPI cards */
+/* Clearly visible pastel KPI cards */
 div[data-testid="stHorizontalBlock"] > div:nth-child(1) [data-testid="stMetric"] {
-  border-top:4px solid #D98798;
-  background:linear-gradient(150deg,#FFFFFF 70%,#FBEFF2 100%);
+  border:1px solid #E7A0B0 !important;
+  border-top:6px solid #D66F89 !important;
+  background:linear-gradient(145deg,#FFFFFF 0%,#FCE8ED 100%) !important;
+  box-shadow:0 9px 25px rgba(214,111,137,.13);
+}
+div[data-testid="stHorizontalBlock"] > div:nth-child(1) [data-testid="stMetricValue"] {
+  color:#B84F70 !important;
 }
 div[data-testid="stHorizontalBlock"] > div:nth-child(2) [data-testid="stMetric"] {
-  border-top:4px solid #69A4C8;
-  background:linear-gradient(150deg,#FFFFFF 70%,#EEF5FB 100%);
+  border:1px solid #91BBD4 !important;
+  border-top:6px solid #5798BD !important;
+  background:linear-gradient(145deg,#FFFFFF 0%,#E5F2FA 100%) !important;
+  box-shadow:0 9px 25px rgba(87,152,189,.13);
+}
+div[data-testid="stHorizontalBlock"] > div:nth-child(2) [data-testid="stMetricValue"] {
+  color:#397FA8 !important;
 }
 div[data-testid="stHorizontalBlock"] > div:nth-child(3) [data-testid="stMetric"] {
-  border-top:4px solid #71B3A5;
-  background:linear-gradient(150deg,#FFFFFF 70%,#EDF7F3 100%);
+  border:1px solid #8FC6B4 !important;
+  border-top:6px solid #55A68C !important;
+  background:linear-gradient(145deg,#FFFFFF 0%,#E3F4EC 100%) !important;
+  box-shadow:0 9px 25px rgba(85,166,140,.13);
+}
+div[data-testid="stHorizontalBlock"] > div:nth-child(3) [data-testid="stMetricValue"] {
+  color:#32866E !important;
 }
 div[data-testid="stHorizontalBlock"] > div:nth-child(4) [data-testid="stMetric"] {
-  border-top:4px solid #A99BCB;
-  background:linear-gradient(150deg,#FFFFFF 70%,#F2EFF8 100%);
+  border:1px solid #B7A9D4 !important;
+  border-top:6px solid #8979B5 !important;
+  background:linear-gradient(145deg,#FFFFFF 0%,#EEE9F7 100%) !important;
+  box-shadow:0 9px 25px rgba(137,121,181,.13);
+}
+div[data-testid="stHorizontalBlock"] > div:nth-child(4) [data-testid="stMetricValue"] {
+  color:#75639F !important;
 }
 
 /* Pastel gradient action buttons */
