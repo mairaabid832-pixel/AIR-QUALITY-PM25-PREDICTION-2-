@@ -39,38 +39,74 @@ st.markdown("""
   --lavender:#EAE6F1; --rose:#D98798; --teal:#71B3A5;
   --blue:#69A4C8; --gold:#D8B66B; --line:#E8E5ED;
 }
+
 .stApp {
   background:
     radial-gradient(ellipse at 8% 5%, rgba(222,214,237,.62), transparent 34%),
     radial-gradient(ellipse at 92% 14%, rgba(245,225,232,.58), transparent 34%),
     radial-gradient(ellipse at 65% 92%, rgba(215,235,229,.52), transparent 34%),
     linear-gradient(135deg,#ECE8F2 0%,#F7F0F3 48%,#EAF3EF 100%);
-  color:var(--ink); font-family:'DM Sans',sans-serif;
+  color:var(--ink);
+  font-family:'DM Sans',sans-serif;
 }
-.block-container {max-width:1460px;padding-top:1.7rem;padding-bottom:3.5rem;}
-h1,h2,h3 {color:#514D60!important;font-family:'Manrope',sans-serif!important;font-weight:800!important;letter-spacing:-.55px;}
-h1 {font-size:2.35rem!important;letter-spacing:-1px!important;}
+
+.block-container {
+  max-width:1460px;
+  padding-top:1.7rem;
+  padding-bottom:3.5rem;
+}
+
+h1,h2,h3 {
+  color:#514D60!important;
+  font-family:'Manrope',sans-serif!important;
+  font-weight:800!important;
+  letter-spacing:-.55px;
+}
+
+h1 {
+  font-size:2.35rem!important;
+  letter-spacing:-1px!important;
+}
+
 h2 {font-size:1.5rem!important;}
 h3 {font-size:1.1rem!important;}
-p,label,[data-testid="stCaption"] {color:#858294;}
-[data-testid="stHeader"] {background:rgba(245,243,247,.78);}
 
-/* Soft lavender navigation rail */
+p,label,[data-testid="stCaption"] {
+  color:#858294;
+}
+
+[data-testid="stHeader"] {
+  background:rgba(245,243,247,.78);
+}
+
+/* Sidebar */
+
 [data-testid="stSidebar"] {
   background:linear-gradient(180deg,#EAE6F1 0%,#F0ECF3 55%,#E9EEF0 100%);
   border-right:1px solid #DAD4E4;
 }
-[data-testid="stSidebar"] h1,[data-testid="stSidebar"] h2,
-[data-testid="stSidebar"] p,[data-testid="stSidebar"] label {color:#625D70!important;}
-[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {color:#898496!important;}
-[data-testid="stSidebar"] [data-testid="stRadio"] label {
-  border-radius:11px;padding:8px 10px;margin:3px 0;
+
+[data-testid="stSidebar"] h1,
+[data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label {
+  color:#625D70!important;
 }
+
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p {
+  color:#898496!important;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] label {
+  border-radius:11px;
+  padding:8px 10px;
+  margin:3px 0;
+}
+
 [data-testid="stSidebar"] [data-testid="stRadio"] label:hover {
   background:rgba(255,255,255,.55);
 }
 
-/* Airy accent details */
 [data-testid="stSidebar"] [data-testid="stRadio"] label[data-checked="true"],
 [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {
   background:linear-gradient(100deg,#DDD5EB,#F4E2E8)!important;
@@ -78,15 +114,18 @@ p,label,[data-testid="stCaption"] {color:#858294;}
   color:#514D60!important;
   font-weight:800;
 }
+
 [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div {
   background:linear-gradient(100deg,#FFFFFF,#F5F0F8);
   border:1px solid #D8CDE5;
 }
+
 [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] strong {
   color:#8979B5!important;
 }
 
-/* Thin rainbow accent above the page content */
+/* Top accent */
+
 .block-container:before {
   content:"";
   display:block;
@@ -98,21 +137,37 @@ p,label,[data-testid="stCaption"] {color:#858294;}
   opacity:.9;
 }
 
-/* White cards with quiet pastel elevation */
+/* Metric cards */
+
 [data-testid="stMetric"] {
   background:rgba(255,255,255,.94);
-  border:1px solid #DCD5E5;border-radius:17px;
-  padding:20px 22px;min-height:122px;
+  border:1px solid #DCD5E5;
+  border-radius:17px;
+  padding:20px 22px;
+  min-height:122px;
   box-shadow:0 7px 22px rgba(82,72,105,.065);
   transition:transform .18s ease,box-shadow .18s ease;
 }
+
 [data-testid="stMetric"]:hover {
   transform:translateY(-2px);
   box-shadow:0 11px 26px rgba(82,72,105,.09);
 }
-[data-testid="stMetricLabel"] {color:#8A8695!important;font-weight:700;font-size:.84rem;}
-[data-testid="stMetricValue"] {color:#5A5668!important;font-family:'Manrope',sans-serif;font-weight:800;}
-/* Metric helper labels: remove Streamlit's default green/red treatment */
+
+[data-testid="stMetricLabel"] {
+  color:#8A8695!important;
+  font-weight:700;
+  font-size:.84rem;
+}
+
+[data-testid="stMetricValue"] {
+  color:#5A5668!important;
+  font-family:'Manrope',sans-serif;
+  font-weight:800;
+}
+
+/* Metric helper labels */
+
 [data-testid="stMetricDelta"] {
   display:inline-flex !important;
   align-items:center !important;
@@ -126,105 +181,208 @@ p,label,[data-testid="stCaption"] {color:#858294;}
   font-weight:700 !important;
   line-height:1.35 !important;
 }
+
 [data-testid="stMetricDelta"] span,
 [data-testid="stMetricDelta"] div,
 [data-testid="stMetricDelta"] svg {
   color:#625D70 !important;
   fill:#625D70 !important;
 }
+
 [data-testid="stMetricDelta"] svg path {
   fill:#625D70 !important;
   stroke:#625D70 !important;
 }
 
+/* Colored KPI cards */
 
-/* Clearly visible pastel KPI cards */
 div[data-testid="stHorizontalBlock"] > div:nth-child(1) [data-testid="stMetric"] {
   border:1px solid #E7A0B0 !important;
   border-top:6px solid #D66F89 !important;
   background:linear-gradient(145deg,#FFFFFF 0%,#FCE8ED 100%) !important;
   box-shadow:0 9px 25px rgba(214,111,137,.13);
 }
+
 div[data-testid="stHorizontalBlock"] > div:nth-child(1) [data-testid="stMetricValue"] {
   color:#B84F70 !important;
 }
+
 div[data-testid="stHorizontalBlock"] > div:nth-child(2) [data-testid="stMetric"] {
   border:1px solid #91BBD4 !important;
   border-top:6px solid #5798BD !important;
   background:linear-gradient(145deg,#FFFFFF 0%,#E5F2FA 100%) !important;
   box-shadow:0 9px 25px rgba(87,152,189,.13);
 }
+
 div[data-testid="stHorizontalBlock"] > div:nth-child(2) [data-testid="stMetricValue"] {
   color:#397FA8 !important;
 }
+
 div[data-testid="stHorizontalBlock"] > div:nth-child(3) [data-testid="stMetric"] {
   border:1px solid #8FC6B4 !important;
   border-top:6px solid #55A68C !important;
   background:linear-gradient(145deg,#FFFFFF 0%,#E3F4EC 100%) !important;
   box-shadow:0 9px 25px rgba(85,166,140,.13);
 }
+
 div[data-testid="stHorizontalBlock"] > div:nth-child(3) [data-testid="stMetricValue"] {
   color:#32866E !important;
 }
+
 div[data-testid="stHorizontalBlock"] > div:nth-child(4) [data-testid="stMetric"] {
   border:1px solid #B7A9D4 !important;
   border-top:6px solid #8979B5 !important;
   background:linear-gradient(145deg,#FFFFFF 0%,#EEE9F7 100%) !important;
   box-shadow:0 9px 25px rgba(137,121,181,.13);
 }
+
 div[data-testid="stHorizontalBlock"] > div:nth-child(4) [data-testid="stMetricValue"] {
   color:#75639F !important;
 }
 
-/* Pastel gradient action buttons */
+/* Buttons */
+
 .stButton > button {
   background:linear-gradient(110deg,#8979B5,#6FAFA4);
-  color:white!important;border:0;border-radius:11px;
-  padding:.65rem 1.1rem;font-weight:800;
+  color:white!important;
+  border:0;
+  border-radius:11px;
+  padding:.65rem 1.1rem;
+  font-weight:800;
   box-shadow:0 6px 16px rgba(137,121,181,.17);
   transition:all .2s ease;
 }
-.stButton > button:hover {transform:translateY(-2px);box-shadow:0 9px 20px rgba(137,121,181,.24);}
-[data-baseweb="select"] > div {background:#fff;border:1px solid #E1DDE8;border-radius:11px;}
-[data-testid="stRadio"] label {color:#625D70!important;}
 
-/* Chart cards */
+.stButton > button:hover {
+  transform:translateY(-2px);
+  box-shadow:0 9px 20px rgba(137,121,181,.24);
+}
+
+[data-baseweb="select"] > div {
+  background:#fff;
+  border:1px solid #E1DDE8;
+  border-radius:11px;
+}
+
+[data-testid="stRadio"] label {
+  color:#625D70!important;
+}
+
+/* Charts */
+
 [data-testid="stPlotlyChart"] {
-  background:rgba(255,255,255,.96);border:1px solid #E8E4EC;
-  border-radius:17px;padding:11px;
+  background:rgba(255,255,255,.96);
+  border:1px solid #E8E4EC;
+  border-radius:17px;
+  padding:11px;
   box-shadow:0 7px 21px rgba(82,72,105,.05);
 }
 
-/* Lavender hero panel matching the AirScope reference */
+/* Hero panel */
+
 .hero-panel {
-  position:relative;overflow:hidden;padding:27px 31px;border-radius:21px;
+  position:relative;
+  overflow:hidden;
+  padding:27px 31px;
+  border-radius:21px;
   background:linear-gradient(112deg,#E5DDF0 0%,#F4E1E8 38%,#F8F0DF 68%,#DDEFE9 100%);
   border:1px solid rgba(211,201,224,.95);
-  box-shadow:0 9px 24px rgba(82,72,105,.055);margin:4px 0 22px 0;
+  box-shadow:0 9px 24px rgba(82,72,105,.055);
+  margin:4px 0 22px 0;
 }
-.hero-panel:after {
-  content:"";position:absolute;width:240px;height:240px;border-radius:50%;
-  right:-70px;top:-120px;background:rgba(255,255,255,.43);
-}
-.hero-kicker {font-size:10px;letter-spacing:2px;font-weight:800;color:#6D9F96;text-transform:uppercase;margin-bottom:9px;}
-.hero-title {font-family:'Manrope',sans-serif;font-size:29px;line-height:1.18;font-weight:800;color:#514D60;margin:0 0 8px 0;}
-.hero-copy {font-size:14px;color:#858294;margin:0;max-width:680px;}
-.hero-pill {
-  display:inline-block;margin-top:16px;padding:7px 12px;border-radius:30px;
-  background:rgba(255,255,255,.7);border:1px solid rgba(218,211,229,.8);
-  color:#77708E;font-size:10px;font-weight:800;letter-spacing:.5px;
-}
-.section-label {font-size:10px;font-weight:800;letter-spacing:1.6px;color:#8979B5;text-transform:uppercase;margin:5px 0 8px;}
-[data-testid="stAlert"] {border-radius:13px;border:1px solid #E6E0EA;}
-[data-testid="stDataFrame"] {border:1px solid #E8E4EC;border-radius:13px;}
-hr {border:0!important;height:1px;background:linear-gradient(90deg,#D8CDE5,#EBCFD7,#D3E8E1)!important;margin:1.45rem 0;}
-[data-testid="stAlert"] {background:linear-gradient(110deg,#F8F3FA,#F1F8F5);}
 
-#MainMenu,footer {visibility:hidden;}
+.hero-panel:after {
+  content:"";
+  position:absolute;
+  width:240px;
+  height:240px;
+  border-radius:50%;
+  right:-70px;
+  top:-120px;
+  background:rgba(255,255,255,.43);
+}
+
+.hero-kicker {
+  font-size:10px;
+  letter-spacing:2px;
+  font-weight:800;
+  color:#6D9F96;
+  text-transform:uppercase;
+  margin-bottom:9px;
+}
+
+.hero-title {
+  font-family:'Manrope',sans-serif;
+  font-size:29px;
+  line-height:1.18;
+  font-weight:800;
+  color:#514D60;
+  margin:0 0 8px 0;
+}
+
+.hero-copy {
+  font-size:14px;
+  color:#858294;
+  margin:0;
+  max-width:680px;
+}
+
+.hero-pill {
+  display:inline-block;
+  margin-top:16px;
+  padding:7px 12px;
+  border-radius:30px;
+  background:rgba(255,255,255,.7);
+  border:1px solid rgba(218,211,229,.8);
+  color:#77708E;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.5px;
+}
+
+.section-label {
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.6px;
+  color:#8979B5;
+  text-transform:uppercase;
+  margin:5px 0 8px;
+}
+
+[data-testid="stAlert"] {
+  border-radius:13px;
+  border:1px solid #E6E0EA;
+  background:linear-gradient(110deg,#F8F3FA,#F1F8F5);
+}
+
+[data-testid="stDataFrame"] {
+  border:1px solid #E8E4EC;
+  border-radius:13px;
+}
+
+hr {
+  border:0!important;
+  height:1px;
+  background:linear-gradient(90deg,#D8CDE5,#EBCFD7,#D3E8E1)!important;
+  margin:1.45rem 0;
+}
+
+#MainMenu,footer {
+  visibility:hidden;
+}
+
 @media(max-width:700px) {
-  .hero-panel {padding:22px 20px;}
-  .hero-title {font-size:24px;}
-  h1 {font-size:1.85rem!important;}
+  .hero-panel {
+    padding:22px 20px;
+  }
+
+  .hero-title {
+    font-size:24px;
+  }
+
+  h1 {
+    font-size:1.85rem!important;
+  }
 }
 </style>
 """, unsafe_allow_html=True)
@@ -353,6 +511,14 @@ def get_history(city):
 
     df = df.dropna(subset=["pm2_5"])
 
+    # Keep only completed hourly readings.
+    now = pd.Timestamp.now(
+        tz="Asia/Karachi"
+    ).tz_localize(None)
+
+    df = df[df["time"] <= now]
+
+    # Return the latest 24 completed readings.
     return df.tail(24)
 
 
@@ -647,32 +813,36 @@ elif page == "Graphs":
 
         history = get_history(city)
 
-        fig1 = px.line(
-            history,
-            x="time",
-            y="pm2_5",
-            markers=True,
-            title=f"Hourly PM2.5 - {city}",
-            labels={
-                "time": "Time",
-                "pm2_5": "PM2.5 (µg/m³)",
-            },
-            color_discrete_sequence=["#71B3A5"],
-        )
+        if history.empty:
+            st.warning("No completed historical readings are available.")
+        else:
 
-        fig1.update_layout(
-            paper_bgcolor="#FFFFFF",
-            plot_bgcolor="#FFFFFF",
-            font_color="#625D70",
-            margin=dict(l=24, r=24, t=55, b=30),
-            xaxis=dict(showgrid=False, zeroline=False),
-            yaxis=dict(gridcolor="#EAF0F5", zeroline=False),
-        )
+            fig1 = px.line(
+                history,
+                x="time",
+                y="pm2_5",
+                markers=True,
+                title=f"Hourly PM2.5 - {city}",
+                labels={
+                    "time": "Time",
+                    "pm2_5": "PM2.5 (µg/m³)",
+                },
+                color_discrete_sequence=["#71B3A5"],
+            )
 
-        st.plotly_chart(
-            fig1,
-            use_container_width=True,
-        )
+            fig1.update_layout(
+                paper_bgcolor="#FFFFFF",
+                plot_bgcolor="#FFFFFF",
+                font_color="#625D70",
+                margin=dict(l=24, r=24, t=55, b=30),
+                xaxis=dict(showgrid=False, zeroline=False),
+                yaxis=dict(gridcolor="#EAF0F5", zeroline=False),
+            )
+
+            st.plotly_chart(
+                fig1,
+                use_container_width=True,
+            )
 
     except Exception as error:
 
@@ -689,8 +859,7 @@ elif page == "Graphs":
     )
 
     if st.button("Refresh City Predictions"):
-
-        st.cache_data.clear()
+        get_city_predictions.clear()
 
     try:
 
@@ -809,28 +978,32 @@ elif page == "Graphs":
             for name, key in POLLUTANTS.items()
         ]).dropna()
 
-        fig4 = px.bar(
-            pollutant_df,
-            x="Pollutant",
-            y="Concentration",
-            color="Pollutant",
-            log_y=True,
-            title=f"Pollutant Concentrations - {city}",
-        )
+        if pollutant_df.empty:
+            st.warning("No pollutant readings are currently available.")
+        else:
 
-        fig4.update_layout(
-            paper_bgcolor="#FFFFFF",
-            plot_bgcolor="#FFFFFF",
-            font_color="#625D70",
-            margin=dict(l=24, r=24, t=55, b=30),
-            xaxis=dict(showgrid=False, zeroline=False),
-            yaxis=dict(gridcolor="#EAF0F5", zeroline=False),
-        )
+            fig4 = px.bar(
+                pollutant_df,
+                x="Pollutant",
+                y="Concentration",
+                color="Pollutant",
+                log_y=True,
+                title=f"Pollutant Concentrations - {city}",
+            )
 
-        st.plotly_chart(
-            fig4,
-            use_container_width=True,
-        )
+            fig4.update_layout(
+                paper_bgcolor="#FFFFFF",
+                plot_bgcolor="#FFFFFF",
+                font_color="#625D70",
+                margin=dict(l=24, r=24, t=55, b=30),
+                xaxis=dict(showgrid=False, zeroline=False),
+                yaxis=dict(gridcolor="#EAF0F5", zeroline=False),
+            )
+
+            st.plotly_chart(
+                fig4,
+                use_container_width=True,
+            )
 
     except Exception as error:
 
